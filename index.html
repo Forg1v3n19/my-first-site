@@ -2,291 +2,175 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Выполнение монтажа звуковых файлов</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-    box-sizing: border-box;
-}
+    <title>Выполнение монтажа звуковых файлов</title>
 
-body {
-    margin: 0;
-    background: #10131b;
-    color: white;
-    font-family: Arial, sans-serif;
-}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-header {
-    padding: 18px;
-    background: #191e29;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #303847;
-}
+    <style>
+        * {
+            box-sizing: border-box;
+        }
 
-header h2 {
-    font-size: 16px;
-    color: #55c7f3;
-    margin: 0;
-}
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #101820;
+            color: white;
+        }
 
-#counter {
-    color: #aaa;
-}
+        header {
+            text-align: center;
+            padding: 30px 15px;
+            background: #172633;
+            border-bottom: 2px solid #263d50;
+        }
 
-main {
-    max-width: 1100px;
-    margin: 25px auto;
-    padding: 10px;
-}
+        header h1 {
+            font-size: 25px;
+            margin: 0 0 10px;
+        }
 
-.viewer {
-    background: #202735;
-    border-radius: 12px;
-    padding: 10px;
-    min-height: 250px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+        header p {
+            color: #b7c8d6;
+            margin: 0;
+            font-size: 15px;
+        }
 
-canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    border-radius: 5px;
-}
+        #presentation {
+            width: 100%;
+            max-width: 1100px;
+            margin: 25px auto;
+            padding: 0 12px;
+        }
 
-.controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    margin: 20px;
-}
+        .slide {
+            margin-bottom: 25px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
 
-button {
-    background: #55c7f3;
-    color: #10131b;
-    border: none;
-    padding: 13px 22px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        .slide canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
 
-button:disabled {
-    opacity: 0.35;
-}
+        #status {
+            text-align: center;
+            padding: 25px;
+            color: #b7c8d6;
+        }
 
-#status {
-    text-align: center;
-    color: #aaa;
-    padding: 20px;
-}
-
-#progress {
-    height: 4px;
-    background: #303847;
-}
-
-#bar {
-    height: 100%;
-    background: #55c7f3;
-    width: 0;
-    transition: width .2s;
-}
-
-footer {
-    text-align: center;
-    color: #777;
-    font-size: 13px;
-    padding: 20px;
-}
-
-@media(max-width:600px) {
-    header h2 {
-        font-size: 13px;
-    }
-
-    main {
-        margin: 10px auto;
-    }
-
-    .viewer {
-        padding: 4px;
-    }
-
-    .controls {
-        gap: 10px;
-        margin: 15px 5px;
-    }
-
-    button {
-        padding: 12px 15px;
-        font-size: 14px;
-    }
-}
-</style>
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8fa3b5;
+            background: #172633;
+            font-size: 14px;
+        }
+    </style>
 </head>
 
 <body>
 
-<header>
-    <h2>ВЫПОЛНЕНИЕ МОНТАЖА ЗВУКОВЫХ ФАЙЛОВ</h2>
-    <span id="counter">Загрузка...</span>
-</header>
+    <header>
+        <h1>Выполнение монтажа звуковых файлов</h1>
+        <p>Выполнил: Лобач ПО-22</p>
+    </header>
 
-<div id="progress">
-    <div id="bar"></div>
-</div>
+    <div id="status">Загрузка презентации...</div>
 
-<main>
+    <main id="presentation"></main>
 
-    <div class="viewer">
-        <canvas id="canvas"></canvas>
-    </div>
+    <footer>
+        Конец презентации
+    </footer>
 
-    <div id="status">Загружаем презентацию...</div>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
-    <div class="controls">
-        <button id="prev" disabled>← Назад</button>
-        <button id="next" disabled>Далее →</button>
-    </div>
+        async function loadPresentation() {
+            const container = document.getElementById("presentation");
+            const status = document.getElementById("status");
 
-</main>
+            try {
+                const pdf = await pdfjsLib.getDocument(
+                    "presentation.pdf"
+                ).promise;
 
-<footer>
-    Лобач ПО-22 · Презентация
-</footer>
+                status.textContent =
+                    "Всего слайдов: " + pdf.numPages;
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+                for (let i = 1; i <= pdf.numPages; i++) {
 
-<script>
+                    const page = await pdf.getPage(i);
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+                    const slide = document.createElement("div");
+                    slide.className = "slide";
 
-let pdf = null;
-let currentPage = 1;
-let rendering = false;
+                    const canvas = document.createElement("canvas");
+                    const context = canvas.getContext("2d");
 
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
+                    slide.appendChild(canvas);
+                    container.appendChild(slide);
 
-async function loadPresentation() {
+                    const originalViewport =
+                        page.getViewport({ scale: 1 });
 
-    try {
+                    const availableWidth =
+                        container.clientWidth;
 
-        pdf = await pdfjsLib.getDocument(
-            "presentation.pdf"
-        ).promise;
+                    const scale =
+                        availableWidth / originalViewport.width;
 
-        document.getElementById("status").style.display = "none";
+                    const viewport =
+                        page.getViewport({ scale: scale });
 
-        document.getElementById("next").disabled = false;
+                    const pixelRatio =
+                        window.devicePixelRatio || 1;
 
-        renderPage();
+                    canvas.width =
+                        viewport.width * pixelRatio;
 
-    } catch (error) {
+                    canvas.height =
+                        viewport.height * pixelRatio;
 
-        document.getElementById("status").textContent =
-        "Не удалось загрузить презентацию. Проверь, что presentation.pdf находится в репозитории рядом с index.html.";
+                    canvas.style.width =
+                        viewport.width + "px";
 
-    }
+                    canvas.style.height =
+                        viewport.height + "px";
 
-}
+                    await page.render({
+                        canvasContext: context,
+                        viewport: viewport,
+                        transform: [
+                            pixelRatio, 0,
+                            0, pixelRatio,
+                            0, 0
+                        ]
+                    }).promise;
+                }
 
-async function renderPage() {
+                status.style.display = "none";
 
-    if (rendering || !pdf) return;
+            } catch (error) {
+                status.textContent =
+                    "Не удалось загрузить презентацию. Проверьте наличие файла presentation.pdf.";
+                console.error(error);
+            }
+        }
 
-    rendering = true;
-
-    const page = await pdf.getPage(currentPage);
-
-    const original = page.getViewport({ scale: 1 });
-
-    const maxWidth = Math.min(
-        window.innerWidth - 30,
-        1050
-    );
-
-    const scale = maxWidth / original.width;
-
-    const viewport = page.getViewport({
-        scale: scale
-    });
-
-    const ratio = window.devicePixelRatio || 1;
-
-    canvas.width = viewport.width * ratio;
-    canvas.height = viewport.height * ratio;
-
-    canvas.style.width = viewport.width + "px";
-    canvas.style.height = viewport.height + "px";
-
-    await page.render({
-        canvasContext: ctx,
-        viewport: viewport,
-        transform: [ratio, 0, 0, ratio, 0, 0]
-    }).promise;
-
-    document.getElementById("counter").textContent =
-        currentPage + " / " + pdf.numPages;
-
-    document.getElementById("bar").style.width =
-        (currentPage / pdf.numPages * 100) + "%";
-
-    document.getElementById("prev").disabled =
-        currentPage === 1;
-
-    document.getElementById("next").disabled =
-        currentPage === pdf.numPages;
-
-    rendering = false;
-
-}
-
-document.getElementById("next").onclick = function() {
-
-    if (currentPage < pdf.numPages) {
-        currentPage++;
-        renderPage();
-    }
-
-};
-
-document.getElementById("prev").onclick = function() {
-
-    if (currentPage > 1) {
-        currentPage--;
-        renderPage();
-    }
-
-};
-
-document.addEventListener("keydown", function(e) {
-
-    if (e.key === "ArrowRight" && currentPage < pdf.numPages) {
-        currentPage++;
-        renderPage();
-    }
-
-    if (e.key === "ArrowLeft" && currentPage > 1) {
-        currentPage--;
-        renderPage();
-    }
-
-});
-
-loadPresentation();
-
-</script>
+        loadPresentation();
+    </script>
 
 </body>
 </html>
+
